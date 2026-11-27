@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeEditor();
     initializeVoiceHandler();
     initializeUIController();
+    initializeTerminal();
     
     // Generate a temporary user ID if not already set
     if (!localStorage.getItem('user_id')) {

@@ -1,0 +1,4 @@
+.env
+__pycache__/
+*.pyc
+old_gemini_services_code.txt

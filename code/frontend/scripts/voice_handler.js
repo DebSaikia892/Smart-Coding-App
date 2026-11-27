@@ -144,39 +144,63 @@ function processRecording() {
     })
 }
 
+
 function sendTextMessage(text) {
+
     if (!text.trim()) return;
-    
-    // Add user message to chat
+
+    // Display user's message
     addUserMessage(text);
-    
+
     // Clear input
     const textInput = document.getElementById('text-input');
     textInput.value = '';
-    
-    // Send to server
-    fetch('/api/analyze_code', {
+
+    // Send message to Flask backend
+    fetch('/api/chat', {
         method: 'POST',
+
         headers: {
             'Content-Type': 'application/json'
         },
+
         body: JSON.stringify({
             query: text,
-            code: editor.getValue(),
             language: getCurrentLanguage(),
             user_id: localStorage.getItem('user_id')
         })
     })
-    .then(response => response.json())
-    .then(data => {
-        // Add assistant response to chat
-        addAssistantMessage(data.response || data.suggestions);
+
+    .then(async response => {
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || 'Server returned an error'
+            );
+        }
+
+        if (!data.response) {
+            throw new Error('Empty response from AI');
+        }
+
+        // Display AI response
+        addAssistantMessage(data.response);
+
     })
+
     .catch(error => {
+
         console.error('Error sending message:', error);
-        addAssistantMessage('Sorry, there was an error processing your request.');
+
+        addAssistantMessage(
+            'Sorry, something went wrong: ' + error.message
+        );
+
     });
 }
+
 
 function addUserMessage(text) {
     const messagesContainer = document.getElementById('assistant-messages');

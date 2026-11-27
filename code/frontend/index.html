@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Voice Pair Programmer</title>
+    <title>AI Programming IDE</title>
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
@@ -13,7 +13,7 @@
 <body>
     <div class="app-container">
         <header>
-            <h1>AI Voice Pair Programmer</h1>
+            <h1>AI Programming IDE</h1>
             <div class="user-controls">
                 <button id="settings-btn">Settings</button>
                 <div class="user-profile">
@@ -35,13 +35,6 @@
                     <button id="new-file-btn">+ New File</button>
                 </div>
                 
-                <div class="voice-controls">
-                    <h3>Voice Assistant</h3>
-                    <button id="voice-record-btn" class="primary-btn">
-                        <span class="icon">🎤</span> Start Recording
-                    </button>
-                    <div id="voice-status">Ready to listen...</div>
-                </div>
             </div>
             
             <div class="editor-container">
@@ -69,39 +62,93 @@
                     <button id="doc-btn" class="toolbar-btn" title="Generate Documentation">
                         <i class="fas fa-file-alt"></i> Document
                     </button>
+                    <button id="run-code-btn" class="toolbar-btn run-code-btn" title="Run current Python file">
+                        <i class="fas fa-play"></i> Run
+                    </button>
                 </div>
                 
                 <div class="code-editor">
                     <textarea id="code-area"></textarea>
                 </div>
-                <div id="results-panel" class="results-panel">
+                <div id="results-resizer" class="results-resizer" role="separator"
+                     aria-label="Resize results panel" aria-orientation="horizontal" tabindex="0"></div>
+                     
+                <div id="results-panel" class="results-panel" aria-label="Code tool results">
                     <div class="panel-header">
                         <h3 id="results-title">Results</h3>
-                        <button id="close-results">×</button>
+
+                        <div class="results-panel-controls">
+                            <button id="minimize-results" type="button" title="Minimize Results">
+                                −
+                            </button>
+
+                            <button id="close-results" type="button" title="Close Results">
+                                ×
+                            </button>
+                        </div>
                     </div>
                     <div id="results-content"></div>
                 </div>
                 
-                <div class="assistant-panel">
-                    <div class="panel-header">
-                        <h3>AI Assistant</h3>
-                        <button id="collapse-assistant">−</button>
+                <div id="terminal-resizer" class="terminal-resizer" role="separator"
+                     aria-label="Resize terminal" aria-orientation="horizontal" tabindex="0"></div>
+                <section id="terminal-panel" class="terminal-panel" aria-label="Program terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-title">
+                            <i class="fas fa-terminal"></i>
+                            <span>Terminal</span>
+                            <span id="terminal-status" class="terminal-status">Ready</span>
+                        </div>
+                        <div class="terminal-actions">
+                            <button id="terminal-clear-btn" type="button" title="Clear terminal">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <button id="terminal-collapse-btn" type="button" title="Collapse terminal">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="assistant-content">
-                        <div id="assistant-messages">
-                            <div class="message assistant">
-                                <div class="message-content">
-                                    Hello! I'm your AI pair programmer. Ask me anything about your code or tell me what you'd like to build.
-                                </div>
+                    <div id="terminal-output" class="terminal-output" role="log" aria-live="polite">
+                        <div class="terminal-welcome">Run a Python file to see its output here.</div>
+                    </div>
+                    <div class="terminal-input-area">
+                        <label for="terminal-stdin">Program input</label>
+                        <input id="terminal-stdin" type="text"
+                               placeholder="Optional: input for input() calls (separate lines with \n)">
+                    </div>
+                </section>
+                
+            </div>
+
+            <div id="assistant-resizer" class="assistant-resizer" role="separator"
+                 aria-label="Resize AI Assistant" aria-orientation="vertical" tabindex="0"></div>
+
+            <aside class="assistant-panel">
+                <div class="panel-header assistant-header">
+                    <h3>AI Assistant</h3>
+                    <button id="collapse-assistant" type="button" title="Collapse AI Assistant">−</button>
+                </div>
+                <div class="assistant-content">
+                    <div id="assistant-messages">
+                        <div class="message assistant">
+                            <div class="message-content">
+                                Hello! I'm your AI pair programmer. Ask me anything about your code or tell me what you'd like to build.
                             </div>
                         </div>
-                        <div class="message-input">
-                            <input type="text" id="text-input" placeholder="Type a message...">
-                            <button id="send-btn">Send</button>
-                        </div>
+                    </div>
+                    <div class="message-input">
+                        <input type="text" id="text-input" placeholder="Type a message...">
+                        <button id="send-btn">Send</button>
+                    </div>
+                    <div class="voice-controls assistant-voice-controls">
+                        <h3>Voice Assistant</h3>
+                        <button id="voice-record-btn" class="primary-btn">
+                            <span class="icon">🎤</span> Start Recording
+                        </button>
+                        <div id="voice-status">Ready to listen...</div>
                     </div>
                 </div>
-            </div>
+            </aside>
         </main>
         
         <!-- Settings Modal -->
@@ -182,6 +229,8 @@
     <!-- Add highlight.js for syntax highlighting in results -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/styles/atom-one-dark.min.css">
+    <!-- Terminal execution and resizing -->
+    <script src="scripts/terminal.js"></script>
     <!-- Application scripts -->
     <script src="scripts/main.js"></script>
     <script src="scripts/voice_handler.js"></script>
